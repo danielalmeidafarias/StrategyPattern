@@ -1,19 +1,24 @@
-﻿using System;
+﻿using StrategyPattern.features.send_notification.strategy;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace StrategyPattern.features.send_notification
 {
-    public class SendNotificationUseCase
+    public class SendNotificationUseCase(INotificationRepository notificationRepository, INotificationStrategyFactory notificationStrategyFactory)
     {
-        public SendNotificationUseCase(INotificationStrategy notificationStrategy) {
-            _notificationStrategy = notificationStrategy;
-        }
+        private readonly INotificationRepository notificationRepository = notificationRepository;
+        private readonly INotificationStrategyFactory _notificationStrategyFactory = notificationStrategyFactory;
 
-        private readonly INotificationStrategy _notificationStrategy;
+        public async Task Execute() {
 
-        public void Execute(string message) {
-            _notificationStrategy.SendNotification(message);
+            List<Notification> notifications = notificationRepository.GetNotifications();
+
+            await Parallel.ForEachAsync(notifications, async (notification, cancellationToken) =>
+            {
+                INotificationStrategy notificationStrategy = _notificationStrategyFactory.GetNotificationStrategy(notification.Channel);
+                await notificationStrategy.SendNotificationAsync(notification.Message);
+            });
         }   
     }
 }

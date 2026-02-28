@@ -4,7 +4,8 @@ using System.Text;
 
 namespace StrategyPattern.features.send_notification
 {
-    internal class EmailNotificationStrategy
+    public interface INotificationRepository
     {
+        List<Notification> GetNotifications();
     }
 }
